@@ -1,0 +1,7 @@
+*.log
+*.bak
+*.json
+*.csv
+.env*
+__pycache__/
+test-output/

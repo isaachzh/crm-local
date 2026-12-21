@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"/>
+<title>CRM Local</title>
+<link rel="stylesheet" href="style.css"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CRM"/>
+<meta name="theme-color" content="#070708"/>
+<link rel="apple-touch-icon" sizes="192x192" href="icon.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen" id="screen-home">
+  <div class="topbar">
+    <div style="flex:1"><div class="tb-title">CRM Local</div><div class="tb-sub" id="dash-sub">Loading…</div></div>
+    <div class="sdot synced" id="sdot" title="Saved on this device" aria-label="Local storage status"></div>
+    <button class="btn btn-sm btn-ghost" onclick="openSettings()" aria-label="Settings" title="Settings" style="margin-right:4px">⚙️</button>
+    <button class="btn btn-sm btn-w" onclick="showScreen('screen-add')">+ Add</button>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div class="scroll" id="home-scroll">
+      <div id="b-overdue" style="display:none" class="banner banner-purple"><div class="pdot" style="background:#d946ef"></div><p id="b-overdue-t"></p></div>
+      <div id="b-today" style="display:none" class="banner banner-red"><div class="pdot" style="background:#f87171"></div><p id="b-today-t"></p></div>
+      <div class="pipe-row">
+        <div class="pipe-main">
+          <div class="pipe-lbl">💰 Pipeline Value</div>
+          <div class="pipe-amt" id="pipe-amt">RM0</div>
+          <div class="pipe-sub" id="pipe-sub"></div>
+        </div>
+        <div class="pipe-credit" id="credit-card" onclick="openNetlifyPopup()">
+          <div class="pipe-lbl">💡 Netlify</div>
+          <div class="credit-val" id="credit-val">—</div>
+          <div class="credit-reset" id="credit-reset"></div>
+        </div>
+      </div>
+      <div class="due-row">
+        <div class="due-stat ds-today" onclick="setFilter('__due')">
+          <div class="due-stat-n" id="cnt-due-today">0</div>
+          <div class="due-stat-l">Due Today</div>
+        </div>
+        <div class="due-stat ds-overdue" onclick="setFilter('__overdue')">
+          <div class="due-stat-n" id="cnt-overdue">0</div>
+          <div class="due-stat-l">Overdue</div>
+        </div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="srch-wrap">
+        <svg class="srch-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="srch-inp" id="srch" placeholder="Search businesses…" oninput="renderHome()"/>
+      </div>
+      <div class="ftabs" id="ftabs"></div>
+      <div id="biz-list"></div>
+      <div style="height:16px"></div>
+    </div>
+    <div id="tracker-scroll" style="display:none;flex:1;overflow-y:auto;padding:13px">
+      <div class="card" id="wk-card"></div>
+      <div class="slbl" style="margin-top:4px;margin-bottom:8px">All-Time Log</div>
+      <div id="tracker-log"></div>
+      <div style="height:16px"></div>
+    </div>
+
+  </div>
+  <div class="nav">
+    <div class="nav-item active" id="ni-home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+    </div>
+    <div class="nav-item" id="ni-tracker" onclick="switchTab('tracker')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Stats
+    </div>
+
+  </div>
+</div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <img id="splash-logo" src="icon.png" alt="CRM"/>
+  <div id="splash-title">CRM Local</div>
+  <div id="splash-sub">Local edition</div>
+  <div id="splash-bar"><div id="splash-bar-fill"></div></div>
+</div>
+
+
+
+<!-- ADD -->
+<div class="screen hidden" id="screen-add">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div><div class="tb-title">Add Businesses</div><div class="tb-sub">Paste full rows from Google Sheets</div></div>
+  </div>
+  <div class="scroll">
+    <div class="card">
+      <div class="card-h">📋 Bulk Import — Paste Full Rows</div>
+      <p style="font-size:0.72rem;color:var(--muted);margin-bottom:9px;line-height:1.55">Copy rows from Google Sheets and paste here. Expected columns: <b>Name · Bool · Bool · Bool · Phone · Hours · Address · Reviews · Rating · Maps URL</b>. Everything auto-parsed.</p>
+      <textarea class="inp" id="bulk-paste" style="height:110px" placeholder="Paste tab-separated rows from Google Sheets here…" oninput="bulkPreview()"></textarea>
+      <div id="bulk-preview" style="margin-top:8px;max-height:190px;overflow-y:auto;border-radius:8px"></div>
+      <button class="btn btn-w btn-full" style="margin-top:8px" onclick="bulkAdd()">Import All</button>
+    </div>
+    <div class="card">
+      <div class="card-h">Add Single Business</div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <input class="inp" id="add-name" placeholder="Business name *"/>
+        <input class="inp" id="add-phone" placeholder="Phone / WhatsApp" type="tel"/>
+        <input class="inp" id="add-address" placeholder="Address (optional)"/>
+        <div style="display:flex;gap:7px">
+          <input class="inp" id="add-rating" placeholder="Rating e.g. 4.5" type="number" step="0.1" min="0" max="5" style="flex:1"/>
+          <input class="inp" id="add-reviews" placeholder="Reviews count" type="number" style="flex:1"/>
+        </div>
+        <input class="inp" id="add-maps" placeholder="Google Maps URL (optional)"/>
+        <div class="card-h" style="margin-top:4px;margin-bottom:4px">Working Hours — paste raw Google Maps text</div>
+        <textarea class="hours-paste" id="add-hours-paste" placeholder="Sunday9 am–6 pm | Monday9 am–10 pm | TuesdayClosed | WednesdayOpen 24 hours&#10;&#10;Or paste from Google Maps directly — any messy format works." oninput="liveParseHours('add-hours-paste','add-hours-preview')"></textarea>
+        <div class="hours-preview" id="add-hours-preview"></div>
+        <button class="btn btn-w btn-full" onclick="addSingle()">Add Business</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="screen hidden" id="screen-detail">
+  <div class="det-hdr">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">
+      <button class="back-btn" onclick="goBack()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div style="flex:1;min-width:0">
+        <div class="det-name" id="det-name"></div>
+        <div style="font-size:0.76rem;color:var(--muted)" id="det-phone"></div>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="copyBizData()" title="Copy all business data">📋</button>
+      <button class="btn btn-sm btn-ghost" onclick="showScreen('screen-edit')">Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="confirmDelete()">Del</button>
+    </div>
+    <div id="det-chips" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px"></div>
+    <div class="act-row">
+      <button class="act-btn act-wa-msg" id="det-wa-msg-btn" onclick="handleWAMessage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Message
+      </button>
+      <button class="act-btn act-wa-call" id="det-wa-call-btn" onclick="handleWACall()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.11 7.11 19.79 19.79 0 011.04 3.5 2 2 0 013 1.32h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        Call (+1)
+      </button>
+    </div>
+  </div>
+  <div class="scroll" id="det-scroll">
+    <div class="card"><div class="card-h">⚡ Post-Call Update</div><button class="btn btn-w btn-full" onclick="openWorkflow()">What happened on this call?</button></div>
+    <div id="det-due-box"></div>
+    <div class="card"><div class="card-h">Status</div><div class="status-strip" id="det-status-row"></div></div>
+    <div id="det-hours-card"></div>
+    <div id="det-address-card"></div>
+    <div class="card"><div class="card-h">Quick Notes</div>
+      <textarea class="inp" id="det-notes" placeholder="e.g. Discussed availability for a follow-up…"></textarea>
+      <button class="btn btn-ghost btn-full" style="margin-top:7px" onclick="saveNotes()">Save Note</button>
+    </div>
+    <div class="card"><div class="card-h">📞 Call History</div><div id="det-call-summary" style="padding:2px 0"></div></div>
+    <div class="card"><div class="card-h">Activity Log</div><div class="tl" id="det-tl"></div></div>
+    <div style="height:100px"></div>
+  </div>
+  <button class="flt flt-ai" onclick="openChat()" aria-label="Local assistant" title="Local assistant"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></button>
+  <button class="flt flt-tmpl" onclick="openSheet()" aria-label="Message templates" title="Message templates"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></button>
+</div>
+
+<!-- EDIT -->
+<div class="screen hidden" id="screen-edit">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div><div class="tb-title">Edit Business</div></div>
+  </div>
+  <div class="scroll">
+    <div class="card">
+      <div class="card-h">Details</div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <input class="inp" id="edit-name" placeholder="Business name"/>
+        <input class="inp" id="edit-phone" placeholder="Phone number" type="tel"/>
+        <input class="inp" id="edit-address" placeholder="Address"/>
+        <div style="display:flex;gap:7px">
+          <input class="inp" id="edit-rating" placeholder="Rating e.g. 4.5" type="number" step="0.1" style="flex:1"/>
+          <input class="inp" id="edit-reviews" placeholder="Review count" type="number" style="flex:1"/>
+        </div>
+        <input class="inp" id="edit-maps" placeholder="Google Maps URL"/>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:3px">
+          <span style="font-size:0.72rem;font-weight:700;color:var(--muted);white-space:nowrap">💰 Deal Price RM</span>
+          <input class="inp" id="edit-dealprice" placeholder="0" type="number" style="flex:1"/>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">Working Hours</div>
+      <p style="font-size:0.71rem;color:var(--muted);margin-bottom:7px;line-height:1.5">Paste raw Google Maps text — auto-parsed live as you type.</p>
+      <textarea class="hours-paste" id="edit-hours-paste" placeholder="Sunday9 am–6 pm | Monday9 am–10 pm | TuesdayClosed | WednesdayOpen 24 hours" oninput="liveParseHours('edit-hours-paste','edit-hours-preview')"></textarea>
+      <div class="hours-preview" id="edit-hours-preview"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Follow-up Due Date</div>
+      <input class="inp" id="edit-due" type="datetime-local" style="margin-bottom:11px"/>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div class="card-h" style="margin-bottom:0">Status</div><button class="btn btn-ghost btn-sm" style="font-size:.7rem;padding:3px 8px" onclick="openStatusMgr()">&#8645; Manage</button></div>
+      <div class="status-strip" id="edit-status-row"></div>
+      <button class="btn btn-w btn-full" style="margin-top:11px" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS MANAGER -->
+<div class="sh-bd hidden" id="stmgr-bd" onclick="closeSheet2('stmgr-bd','stmgr-sheet')"></div>
+<div class="sheet hidden" id="stmgr-sheet">
+  <div class="sh-handle"></div>
+  <div style="padding:0 16px 4px;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:.95rem;font-weight:900">Manage Statuses</div>
+    <button class="btn btn-ghost btn-sm" onclick="closeSheet2('stmgr-bd','stmgr-sheet')">&#10005;</button>
+  </div>
+  <div class="sh-scroll" id="stmgr-list" style="max-height:55vh;overflow-y:auto;padding:8px 16px"></div>
+  <div style="padding:10px 16px 16px">
+    <button class="btn btn-ghost btn-full" style="border-style:dashed;font-size:.82rem" onclick="addCustomStatus()">+ Add New Status</button>
+  </div>
+</div>
+
+<!-- ACCOUNTS -->
+<div class="screen hidden" id="screen-accounts">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div><div class="tb-title">Netlify Accounts</div></div>
+    <button class="btn btn-sm btn-w" onclick="openAddAccount()">+ Add</button>
+  </div>
+  <div class="scroll"><div id="accounts-list"></div><div style="height:20px"></div></div>
+</div>
+
+<!-- SHEETS -->
+<div class="sbd" id="wf-bd" onclick="closeSheet2('wf-bd','wf-sheet')"></div>
+<div class="sheet" id="wf-sheet">
+  <div class="sh-handle"></div>
+  <div class="sh-hdr"><div class="sh-hdr-row"><h3>📞 How did the call go?</h3><button class="back-btn" onclick="closeSheet2('wf-bd','wf-sheet')">✕</button></div><p id="wf-bname"></p></div>
+  <div class="sh-scroll" id="wf-content"></div>
+</div>
+<div class="sbd" id="tmpl-bd" onclick="closeSheet2('tmpl-bd','tmpl-sheet')"></div>
+<div class="sheet" id="tmpl-sheet">
+  <div class="sh-handle"></div>
+  <div class="sh-hdr"><div class="sh-hdr-row"><h3>📋 Message Templates</h3><button class="back-btn" onclick="closeSheet2('tmpl-bd','tmpl-sheet')">✕</button></div><p id="tmpl-ctx">Tap to copy</p></div>
+  <div class="sh-scroll"><div class="sit-tabs" id="sit-tabs"></div><div id="tmpl-body"></div></div>
+</div>
+<div class="sbd" id="qs-bd" onclick="closeSheet2('qs-bd','qs-sheet')"></div>
+<div class="sheet" id="qs-sheet">
+  <div class="sh-handle"></div>
+  <div class="sh-hdr"><div class="sh-hdr-row"><h3 id="qs-bname">Quick Status</h3><button class="back-btn" onclick="closeSheet2('qs-bd','qs-sheet')">✕</button></div><p>Long-press shortcut</p></div>
+  <div class="sh-scroll"><div style="display:flex;flex-wrap:wrap;gap:6px" id="qs-pills"></div></div>
+</div>
+<div class="sbd" id="price-bd" onclick="closeSheet2('price-bd','price-sheet')"></div>
+<div class="sheet" id="price-sheet">
+  <div class="sh-handle"></div>
+  <div class="sh-hdr"><div class="sh-hdr-row"><h3>💰 Pricing Card</h3><button class="back-btn" onclick="closeSheet2('price-bd','price-sheet')">✕</button></div><p>Your configured deal estimate</p></div>
+  <div class="sh-scroll">
+    <div style="text-align:center;margin-bottom:13px"><div style="font-size:0.62rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">Deal pricing</div><div style="font-size:1.05rem;font-weight:800">Proposed service package</div></div>
+    <div class="price-norm"><div class="price-ni"><div style="font-size:0.62rem;color:var(--muted)">Default estimate</div><div id="price-default" style="font-weight:800">RM 0</div></div></div>
+    <div style="background:#fff;color:#000;border-radius:11px;padding:13px;margin-bottom:11px"><div style="font-size:0.7rem;font-weight:800;color:#333;margin-bottom:8px">CURRENT QUOTE</div><div class="price-big" id="price-current">RM 0</div></div>
+    <button class="btn btn-w btn-full" onclick="copyPriceEN()">📋 Copy EN Price Message</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:7px" onclick="copyPriceBM()">📋 Copy BM Price Message</button>
+    <div style="height:10px"></div>
+  </div>
+</div>
+<div class="sbd" id="set-bd" onclick="closeSheet2('set-bd','set-sheet')"></div>
+<div class="sheet" id="set-sheet">
+  <div class="sh-handle"></div>
+  <div class="sh-hdr"><div class="sh-hdr-row"><h3>⚙️ Settings</h3><button class="back-btn" onclick="closeSheet2('set-bd','set-sheet')">✕</button></div><p>Colors · Opacity · Status order</p></div>
+  <div class="sh-scroll" id="set-content"></div>
+</div>
+
+<!-- NETLIFY POPUP -->
+<div class="netlify-popup" id="netlify-popup" onclick="if(event.target===this)closeNetlifyPopup()">
+  <div class="netlify-inner">
+    <div class="netlify-hdr"><h3>💡 Netlify Credits</h3><div style="display:flex;gap:7px;align-items:center"><button class="btn btn-sm btn-ghost" onclick="showScreen('screen-accounts');closeNetlifyPopup()">Manage</button><button class="back-btn" onclick="closeNetlifyPopup()">✕</button></div></div>
+    <div class="netlify-body" id="netlify-popup-body"></div>
+  </div>
+</div>
+
+<!-- AI CHAT -->
+<div class="chat-ov hidden" id="chat-ov">
+  <div class="chat-hdr"><div><div style="font-weight:800;font-size:0.92rem">Local Assistant</div><div style="font-size:0.67rem;color:var(--muted)">Search and summarise your local contacts</div></div><button class="back-btn" onclick="closeChat()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="sug-row" id="sug-row"></div>
+  <div class="chat-bar"><input class="chat-inp" id="chat-inp" placeholder='Try: "find example clinic" or "show due today"' onkeydown="if(event.key==='Enter')sendChat()"/><button class="chat-send" onclick="sendChat()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+</div>
+
+<div class="modal-bg" id="modal-bg"><div class="modal"><h3 id="modal-title"></h3><div id="modal-msg" style="font-size:0.78rem;color:var(--muted);margin-bottom:13px;line-height:1.5"></div><div class="modal-row"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-danger" id="modal-ok">Confirm</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
